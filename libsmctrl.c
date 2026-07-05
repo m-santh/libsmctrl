@@ -249,6 +249,9 @@ void libsmctrl_set_next_mask(uint64_t mask) {
 // 12.5 tested on 555.58.02
 // 12.6 tested on 560.35.03
 #define CU_12_7_MASK_OFF 0x4fc
+// CUDA 13.x moved the stream-struct mask field to 0x604 (found empirically via the MASK_OFF
+// sweep + libsmctrl_test_stream_mask %smid check on 13.2; V2 layout otherwise unchanged).
+#define CU_13_0_MASK_OFF 0x604
 // CUDA 12.7 and 12.8 use the same offset
 // 12.7 tested on 565.77
 // 12.8 tested on 570.124.06
@@ -394,7 +397,7 @@ void libsmctrl_set_stream_mask_ext(void* stream, uint128_t mask) {
 	case 13010:
 	case 13020:
 	case 13030:
-		hw_mask_v2 = (void*)(stream_struct_base + CU_12_7_MASK_OFF);
+		hw_mask_v2 = (void*)(stream_struct_base + CU_13_0_MASK_OFF);
 		break;
 #elif __aarch64__
 	case 9000: {
