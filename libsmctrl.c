@@ -386,6 +386,16 @@ void libsmctrl_set_stream_mask_ext(void* stream, uint128_t mask) {
 	case 12080:
 		hw_mask_v2 = (void*)(stream_struct_base + CU_12_7_MASK_OFF);
 		break;
+	// CUDA 13.x is not in upstream's table. The V4 TMD (Hopper+) layout has been stable
+	// since 12.7/12.8, so we map 13.x to the 12.7 offset as the best guess and VERIFY it
+	// empirically with libsmctrl_test_stream_mask on this exact GPU/driver before relying
+	// on it. Override at runtime with MASK_OFF if the offset moved in 13.x.
+	case 13000:
+	case 13010:
+	case 13020:
+	case 13030:
+		hw_mask_v2 = (void*)(stream_struct_base + CU_12_7_MASK_OFF);
+		break;
 #elif __aarch64__
 	case 9000: {
 		// Jetson TX2 offset is slightly different on CUDA 9.0.
